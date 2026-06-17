@@ -1,0 +1,305 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>AI-Assisted Cloud Security Automation · AWS</title>
+<meta name="description" content="An intelligent cloud security system that detects and remediates AWS threats in real time using AI, benchmarked against rule-based SIEM.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@500;600;700&family=Inter:wght@400;500;600&family=JetBrains+Mono:wght@400;500;600&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="assets/style.css">
+</head>
+<body>
+
+<nav class="nav">
+  <div class="wrap">
+    <div class="nav-brand"><span class="dot"></span>cloudsec-ai · console</div>
+    <div class="nav-links">
+      <a href="#architecture">Architecture</a>
+      <a href="#detection">Detection Engine</a>
+      <a href="#comparison">AI vs SIEM</a>
+      <a href="#pipeline">Remediation</a>
+      <a href="#live-log">Live Feed</a>
+      <a href="#contact">Contact</a>
+    </div>
+  </div>
+</nav>
+
+<header class="hero">
+  <div class="wrap hero-grid">
+    <div>
+      <div class="eyebrow">AWS · Capstone Project</div>
+      <h1>Static rules miss the attack.<br><span class="accent">The model doesn't.</span></h1>
+      <p class="lede">An AI-driven detection and auto-remediation system for AWS, built on CloudTrail, Kinesis, SageMaker, and Lambda — benchmarked head-to-head against a traditional rule-based SIEM on the same 24 hours of activity.</p>
+      <div class="hero-actions">
+        <a href="#comparison" class="btn btn-primary">See the comparison →</a>
+        <a href="#architecture" class="btn btn-ghost">View architecture</a>
+      </div>
+      <div class="hero-stats">
+        <div class="hero-stat">
+          <div class="num ai" id="stat-accuracy">85%</div>
+          <div class="label">AI Recall on Anomalies</div>
+        </div>
+        <div class="hero-stat">
+          <div class="num" id="stat-fp">23%</div>
+          <div class="label">Rule-Based Recall</div>
+        </div>
+        <div class="hero-stat">
+          <div class="num" id="stat-response">&lt;5s</div>
+          <div class="label">Target Response Time</div>
+        </div>
+      </div>
+    </div>
+
+    <div class="terminal">
+      <div class="terminal-bar">
+        <span class="tdot"></span><span class="tdot"></span><span class="tdot"></span>
+        <span class="terminal-title">cloudtrail-stream.log — live ingestion</span>
+      </div>
+      <div class="terminal-body" id="hero-terminal"></div>
+    </div>
+  </div>
+</header>
+
+<section id="problem">
+  <div class="wrap">
+    <div class="section-head">
+      <div class="eyebrow">Problem</div>
+      <h2>Rule-based SIEM was never built for unknown threats</h2>
+      <p>Static thresholds catch what they're told to catch. Everything else — novel IPs, slow privilege creep, behavior that's technically allowed but contextually wrong — passes straight through.</p>
+    </div>
+    <table class="simple-table">
+      <thead><tr><th>Limitation</th><th>Why it happens</th></tr></thead>
+      <tbody>
+        <tr><td>Misses zero-day patterns</td><td>Detection logic only covers conditions someone already wrote a rule for</td></tr>
+        <tr><td>High false-positive volume</td><td>Thresholds are blunt — one denied request can trip a rule meant for an attack</td></tr>
+        <tr><td>Manual triage required</td><td>No behavioral context, so every alert needs a human to confirm severity</td></tr>
+      </tbody>
+    </table>
+  </div>
+</section>
+
+<section id="architecture">
+  <div class="wrap">
+    <div class="section-head">
+      <div class="eyebrow">System Architecture</div>
+      <h2>Eight AWS services, seven pipeline stages</h2>
+      <p>CloudTrail events flow through streaming, storage, and a dual detection path before remediation fires automatically.</p>
+    </div>
+    <div class="arch-flow" id="arch-flow"></div>
+  </div>
+</section>
+
+<section id="detection">
+  <div class="wrap">
+    <div class="section-head">
+      <div class="eyebrow">Detection Engine</div>
+      <h2>Three models, one composite anomaly score</h2>
+      <p>Each event is scored by three complementary algorithms before a single confidence value is produced.</p>
+    </div>
+    <table class="simple-table">
+      <thead><tr><th>Model</th><th>What it catches</th></tr></thead>
+      <tbody>
+        <tr><td>Isolation Forest</td><td>Unsupervised outliers — activity statistically unlike anything else in the dataset</td></tr>
+        <tr><td>Autoencoder</td><td>High reconstruction error on events that don't fit the learned "normal" pattern</td></tr>
+        <tr><td>LSTM</td><td>Sequence and timing anomalies — bursts, acceleration, and order-of-operations that single events hide</td></tr>
+      </tbody>
+    </table>
+  </div>
+</section>
+
+<section id="comparison">
+  <div class="wrap">
+    <div class="section-head">
+      <div class="eyebrow">Head-to-Head</div>
+      <h2>The same 24 hours, two detection engines</h2>
+      <p>32 real CloudTrail-style events from a single day. Click any row to see exactly how each engine scored it, and why they disagreed.</p>
+    </div>
+
+    <div class="metrics-grid" id="metrics-grid"></div>
+
+    <div class="split">
+      <div class="split-col ai">
+        <div class="split-head">
+          <div class="name"><span class="sw"></span>AI Detection Engine</div>
+          <div class="pill" id="ai-caught-pill"></div>
+        </div>
+        <div class="split-list" id="ai-list"></div>
+      </div>
+      <div class="split-col rule">
+        <div class="split-head">
+          <div class="name"><span class="sw"></span>Rule-Based SIEM</div>
+          <div class="pill" id="rule-caught-pill"></div>
+        </div>
+        <div class="split-list" id="rule-list"></div>
+      </div>
+    </div>
+
+    <div class="detail-panel" id="detail-panel">
+      <div class="detail-grid">
+        <div class="detail-field"><div class="k">Event ID</div><div class="v" id="d-id"></div></div>
+        <div class="detail-field"><div class="k">Principal</div><div class="v" id="d-user"></div></div>
+        <div class="detail-field"><div class="k">Source IP / Region</div><div class="v" id="d-ip"></div></div>
+        <div class="detail-field"><div class="k">Event</div><div class="v" id="d-event"></div></div>
+        <div class="detail-field"><div class="k">Service</div><div class="v" id="d-service"></div></div>
+        <div class="detail-field"><div class="k">Timestamp</div><div class="v" id="d-time"></div></div>
+      </div>
+      <div class="detail-verdicts">
+        <div class="verdict-block ai">
+          <div class="vb-engine">AI Engine</div>
+          <div class="score-bar-bg"><div class="score-bar-fill" id="d-ai-bar"></div></div>
+          <div class="verdict-tag" id="d-ai-verdict"></div>
+        </div>
+        <div class="verdict-block rule">
+          <div class="vb-engine">Rule Engine</div>
+          <div class="score-bar-bg"><div class="score-bar-fill" id="d-rule-bar"></div></div>
+          <div class="verdict-tag" id="d-rule-verdict"></div>
+        </div>
+      </div>
+      <div class="detail-narrative">
+        <div id="d-narrative"></div>
+        <div class="remediation-tag" id="d-remediation" style="display:none;"></div>
+      </div>
+    </div>
+
+    <div class="bar-compare">
+      <div class="bar-row">
+        <div class="bar-label">Recall on real anomalies</div>
+        <div class="bar-track">
+          <div class="bar-pair">
+            <div class="bar-tag">AI</div>
+            <div class="bar-bg"><div class="bar-fill ai" id="bar-ai-recall"></div></div>
+            <div class="bar-val" id="val-ai-recall"></div>
+          </div>
+          <div class="bar-pair">
+            <div class="bar-tag">RULE</div>
+            <div class="bar-bg"><div class="bar-fill rule" id="bar-rule-recall"></div></div>
+            <div class="bar-val" id="val-rule-recall"></div>
+          </div>
+        </div>
+      </div>
+      <div class="bar-row">
+        <div class="bar-label">False positives (of 32)</div>
+        <div class="bar-track">
+          <div class="bar-pair">
+            <div class="bar-tag">AI</div>
+            <div class="bar-bg"><div class="bar-fill ai" id="bar-ai-fp"></div></div>
+            <div class="bar-val" id="val-ai-fp"></div>
+          </div>
+          <div class="bar-pair">
+            <div class="bar-tag">RULE</div>
+            <div class="bar-bg"><div class="bar-fill rule" id="bar-rule-fp"></div></div>
+            <div class="bar-val" id="val-rule-fp"></div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<section id="pipeline">
+  <div class="wrap">
+    <div class="section-head">
+      <div class="eyebrow">Automated Response (SOAR)</div>
+      <h2>From detection to remediation, no human in the loop</h2>
+      <p>When the composite anomaly score crosses threshold, Lambda executes the matching response automatically.</p>
+    </div>
+    <div class="pipeline" id="pipeline-steps"></div>
+  </div>
+</section>
+
+<section id="tools">
+  <div class="wrap">
+    <div class="section-head">
+      <div class="eyebrow">Stack</div>
+      <h2>Tools & technologies</h2>
+    </div>
+    <div class="tool-tags" id="tool-tags"></div>
+  </div>
+</section>
+
+<section id="plan">
+  <div class="wrap">
+    <div class="section-head">
+      <div class="eyebrow">Build Plan</div>
+      <h2>14-week implementation schedule</h2>
+      <p>From AWS fundamentals to a tuned, demoed production system.</p>
+    </div>
+    <div class="week-grid" id="week-grid"></div>
+  </div>
+</section>
+
+<!-- ── LIVE EVENT LOG ──────────────────────────────────────── -->
+<section id="live-log">
+  <div class="wrap">
+    <div class="section-head">
+      <div class="eyebrow">Live Backend</div>
+      <h2>Real-time event stream</h2>
+      <p>Every 8 seconds the server generates a new CloudTrail-style event, persists it to the database, and pushes it live to all connected clients via Server-Sent Events.</p>
+    </div>
+
+    <div class="sim-controls">
+      <span class="sim-label">Inject event:</span>
+      <button id="sim-btn-anomaly" class="btn btn-primary">⚡ Fire Anomaly</button>
+      <button id="sim-btn-normal" class="btn btn-ghost">✓ Fire Normal</button>
+    </div>
+
+    <div class="log-filter-bar">
+      <button class="filter-btn active" data-log-filter="">All</button>
+      <button class="filter-btn" data-log-filter="anomaly">Anomalies</button>
+      <button class="filter-btn" data-log-filter="normal">Normal</button>
+    </div>
+
+    <div id="live-log-panel" class="live-log-panel">
+      <div class="log-loading">Connecting to backend…</div>
+    </div>
+  </div>
+</section>
+
+<!-- ── CONTACT ────────────────────────────────────────────── -->
+<section id="contact">
+  <div class="wrap">
+    <div class="section-head">
+      <div class="eyebrow">Get in Touch</div>
+      <h2>Interested in this project?</h2>
+      <p>Questions, collaboration proposals, or just want to discuss the architecture — drop a message and I'll get back to you.</p>
+    </div>
+    <form id="contact-form" class="contact-form" novalidate>
+      <div class="form-row">
+        <div class="form-group">
+          <label for="cf-name">Name *</label>
+          <input id="cf-name" name="name" type="text" placeholder="Your name" required autocomplete="name">
+        </div>
+        <div class="form-group">
+          <label for="cf-email">Email *</label>
+          <input id="cf-email" name="email" type="email" placeholder="you@example.com" required autocomplete="email">
+        </div>
+      </div>
+      <div class="form-group">
+        <label for="cf-company">Company / Organization</label>
+        <input id="cf-company" name="company" type="text" placeholder="Optional" autocomplete="organization">
+      </div>
+      <div class="form-group">
+        <label for="cf-message">Message *</label>
+        <textarea id="cf-message" name="message" rows="5" placeholder="What's on your mind?" required></textarea>
+      </div>
+      <div class="form-footer">
+        <button type="submit" class="btn btn-primary">Send Message</button>
+        <span id="contact-status" class="contact-status"></span>
+      </div>
+    </form>
+  </div>
+</section>
+
+<footer>
+  <div class="wrap footer-row">
+    <div>AI-Assisted Cloud Security Automation — capstone demo, simulated dataset</div>
+    <div class="fmono">us-east-1 · account 482910334</div>
+  </div>
+</footer>
+
+<script src="assets/data.js"></script>
+<script src="assets/app.js"></script>
+<script src="assets/live.js"></script>
+</body>
+</html>
